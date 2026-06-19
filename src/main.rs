@@ -393,7 +393,7 @@ impl Vectores {
 
         let mut suma = 0;
         for i in 0..self.dimension{
-            if self.elemento[i] % 2 == 0 {
+            if self.elemento[i] % 2 == 0 {  
                 new_vector.insertar(self.elemento[i], p1);
                 p1 += 1;
             } else{
