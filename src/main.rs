@@ -6,7 +6,7 @@ struct Vectores {
 }
 
 impl Vectores {
-    //Constructor
+    // Constructor 1: Crea un vector vacío
     fn new() -> Vectores {
         Vectores {
             dimension: 0,
@@ -14,18 +14,32 @@ impl Vectores {
         }
     }
 
-    fn dim(&self) -> usize {
+    // Constructor 2: Crea un vector a partir de un array existente
+    fn with_array(vec: Vec<u64>) -> Vectores {
+        let mut vector = Vectores::new(); // Reutilizamos el constructor vacío
+        
+        // Usamos el bucle por referencia para no consumir 'vec' innecesariamente
+        for i in &vec { //[1.2.43..5.6]
+            vector.add_elemento(*i); // Pasamos el valor desreferenciado
+        }
+
+        vector
+    }
+
+    fn get_dim(&self) -> usize {
         self.dimension
     }
 
-    fn dimensionar(& mut self, dim: usize) {
+    fn set_dim(& mut self, dim: usize) {
         self.dimension = dim;
     }
 
-    fn addelemento(& mut self, elem: u64) {
+    fn add_elemento(& mut self, elem: u64) {
         if self.dimension < MAX {
             self.elemento[self.dimension] = elem;
             self.dimension += 1;
+        }else {
+            println!("¡Error! Se alcanzó el tamaño máximo ({})", MAX);
         }
     }
 
@@ -47,7 +61,7 @@ impl Vectores {
                 self.elemento[inicial] = self.elemento[inicial-1];
                 inicial -= 1;
             }
-            self.elemento[pos-1] = elem;
+            self.elemento[pos-1] = elem; 
         }
     }
 
@@ -58,6 +72,7 @@ impl Vectores {
     }
   
      fn obtener_pos(&self, e: u64) -> usize {
+        //obtine la posicion visual no la real en el vector
         for i in 0..self.dimension {
             if self.elemento[i] == e {
                 return i+1;
@@ -99,47 +114,30 @@ impl Vectores {
         self.dimension -= 1;
     }
 
-    fn eliminar_menor_e(& mut self, e: u64) {
+    fn eliminar_menor_que(& mut self, e: u64) {
         //Debe eliminar todos los elementos menores al elemento que da el usuario.
         //  3 - 4 - 7 - 0 - 2   usuario, envia el elemento 3
         //  3 - 4 - 7
-        let mut i = 0;        
-        while i < self.dimension {
-            let mut s: bool = true;
-            if self.elemento[i] < e {
-                self.eliminar(self.elemento[i]);
-                s = false;
-            }
-            if s == true {
-                i += 1;
-            }            
-        }
-    }
 
-    fn elim_menor_e(& mut self, e: u64) {
-        //Debe eliminar todos los elementos menores al elemento que da el usuario.
-        //  3 - 4 - 7 - 0 - 2   usuario, envia el elemento 3
-        //  3 - 4 - 7
         let mut i = 0;        
         while i < self.dimension {
-            if self.elemento[i] < e {
-                self.eliminar(self.elemento[i]);
-            }
-            else {
+            if self.elemento[i] < e {//i = 0. 1
+                self.eliminar(self.elemento[i]); // 3 - 4 - 7 
+            }else{
                 i += 1;
-                }
+            }
         }
     }
 
     fn ceros_final(&mut self) {       
         //coloca todos los ceros al final del vector
         let dimencion_inicial = self.dimension;
-        self.elim_menor_e(1);
+        self.eliminar_menor_que(1);
 
         let diferencia = dimencion_inicial - self.dimension;
 
         for _ in 0..diferencia {
-            self.addelemento(0);
+            self.add_elemento(0);
         }
     }
 
@@ -163,6 +161,7 @@ impl Vectores {
     }
 
     fn eliminar_todos_repetidos(&mut self){
+        //literal mente borra a todos los repetidos
 
         let mut no_repetidos = Vec::new();
 
@@ -368,27 +367,61 @@ impl Vectores {
         i // Retorna la ubicación exacta del pivote
     }
 
+    fn insertar(&mut self, elem: u64, pos: usize){
+
+        let mut dim = self.dimension;
+
+        if self.dimension == MAX{
+            return;
+        } 
+
+        if pos <= dim {
+            //este for empuja todos los elementos a la derecha desde la posicion indicada
+            for i in ((pos + 1)..=dim).rev(){
+                self.elemento[i] = self.elemento[i - 1];
+            }
+            self.elemento[pos] = elem;
+            self.dimension += 1;
+        }
+    }
+
+    fn ordenar_pares_e_impares(&mut self){
+        //pares a la izquierda y impar a la derecha
+        //ideal pasar el vector ordenado
+        let mut new_vector = Vectores::new();
+        let mut p1 = 0;
+
+        let mut suma = 0;
+        for i in 0..self.dimension{
+            if self.elemento[i] % 2 == 0 {
+                new_vector.insertar(self.elemento[i], p1);
+                p1 += 1;
+            } else{
+                new_vector.add_elemento(self.elemento[i]);
+            }
+        }
+        *self = new_vector;
+    }
 }
 
 
 fn main() {
 
-    /*
-    1. Eliminar elementos repetidos
-    2. Dado un número "n" por el usuario, rotar el vector "n" veces hacia la izquierda.
-    */
+    let mi_vector_dinamico: Vec<u64> = vec![0, 0, 3, 0, 3, 9, 5, 6, 2, 7, 11];
+    //[0, 0, 0, 2, 3, 3, 5, 6, 7, 9, 11]
 
-    let mut v = Vectores::new();
-    v.addelemento(0);
-    v.addelemento(0);
-    v.addelemento(3);
-    v.addelemento(0);
-    v.addelemento(3);
-    v.addelemento(9);
+    let mut v = Vectores::with_array(mi_vector_dinamico);
+
+    // Ahora 'v' es tu estructura con el array estático de siempre.
 
     v.mostrar();
-    v.quick_sort();
+    v.merge_sort();
     v.mostrar();
+    v.ordenar_pares_e_impares();
+    //v.insertarle(4, 1);
+    v.mostrar();
+    //v.quick_sort();
+    //v.mostrar();
     /*println!("---------------------------");
     //println!("Inserta elemento 2, en la posicion 2:");
     //v.insertarele(2, 2);
